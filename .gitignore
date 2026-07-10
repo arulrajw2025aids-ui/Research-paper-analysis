@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+mas_database.db
+storage/uploads/
+storage/reports/

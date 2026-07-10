@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAS Summarizer - Multi-Agent Research Paper Summarizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #ffffff;
+            color: #333;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 3rem;
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #000;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .logo-main {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: #666;
+            font-weight: 400;
+        }
+
+        nav {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: #6366f1;
+        }
+
+        nav a.active {
+            color: #6366f1;
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #6366f1;
+            border-radius: 2px;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-login {
+            padding: 0.6rem 1.5rem;
+            background: transparent;
+            border: 2px solid #6366f1;
+            color: #6366f1;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .btn-login:hover {
+            background: #f3f4f6;
+        }
+
+        .btn-primary {
+            padding: 0.6rem 1.8rem;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            padding: 4rem 3rem;
+            gap: 3rem;
+            background: linear-gradient(135deg, #f8f7ff 0%, #ffffff 100%);
+            min-height: 600px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            color: #000;
+        }
+
+        .hero-content h1 .highlight {
+            color: #6366f1;
+        }
+
+        .hero-content p {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-upload {
+            padding: 1rem 2rem;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-upload:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-learn {
+            padding: 1rem 2rem;
+            background: transparent;
+            color: #6366f1;
+            border: 2px solid #6366f1;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-learn:hover {
+            background: #f3f4f6;
+            transform: translateY(-2px);
+        }
+
+        .hero-illustration {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .illustration {
+            width: 100%;
+            max-width: 500px;
+            height: 400px;
+            background: linear-gradient(135deg, #e9e5ff 0%, #f3f0ff 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .illustration svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Features Section */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            padding: 4rem 3rem;
+            background: #ffffff;
+        }
+
+        .feature-card {
+            padding: 2rem;
+            background: #f9fafb;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 32px rgba(99, 102, 241, 0.1);
+            background: #ffffff;
+            border-color: #6366f1;
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #c7d2fe 0%, #ddd6fe 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: #000;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 3rem 2rem;
+            }
+
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 3rem 2rem;
+            }
+
+            header {
+                padding: 1rem 2rem;
+            }
+
+            nav {
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+                width: 100%;
+            }
+
+            .auth-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .hero {
+                padding: 2rem 1.5rem;
+            }
+
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <div class="logo-icon">◆</div>
+            <div class="logo-text">
+                <div class="logo-main">MAS Summarizer</div>
+                <div class="logo-subtitle">Multi-Agent Research Paper Summarizer</div>
+            </div>
+        </div>
+        <nav>
+            <a href="#" class="active">Home</a>
+            <a href="#features">Features</a>
+            <a href="#how">How It Works</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <div class="auth-buttons">
+            <button class="btn-login">Login</button>
+            <button class="btn-primary">Get Started</button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Multi-Agent<br>Research Paper<br><span class="highlight">Summarizer</span></h1>
+            <p>Upload research papers and get intelligent summaries, key insights, and related papers using the power of multi-agent AI.</p>
+            <div class="hero-buttons">
+                <button class="btn-upload">
+                    <span>☁</span> Upload Paper
+                </button>
+                <button class="btn-learn">
+                    <span>▶</span> Learn More
+                </button>
+            </div>
+        </div>
+        <div class="hero-illustration">
+            <div class="illustration">
+                <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Background shapes -->
+                    <circle cx="100" cy="100" r="30" fill="#c7d2fe" opacity="0.5"/>
+                    <circle cx="350" cy="250" r="40" fill="#ddd6fe" opacity="0.5"/>
+                    <rect x="50" y="200" width="80" height="100" fill="#6366f1" rx="10"/>
+                    
+                    <!-- Robot -->
+                    <g id="robot">
+                        <!-- Head -->
+                        <ellipse cx="200" cy="120" rx="50" ry="55" fill="#1f2937"/>
+                        <!-- Eyes -->
+                        <circle cx="180" cy="110" r="12" fill="#a78bfa"/>
+                        <circle cx="220" cy="110" r="12" fill="#a78bfa"/>
+                        <!-- Body -->
+                        <rect x="150" y="170" width="100" height="120" fill="#4f46e5" rx="15"/>
+                        <!-- Arms -->
+                        <rect x="80" y="180" width="70" height="30" fill="#1f2937" rx="15"/>
+                        <rect x="250" y="180" width="70" height="30" fill="#1f2937" rx="15"/>
+                        <!-- Legs -->
+                        <rect x="170" y="290" width="25" height="60" fill="#1f2937" rx="10"/>
+                        <rect x="205" y="290" width="25" height="60" fill="#1f2937" rx="10"/>
+                    </g>
+                    
+                    <!-- Documents -->
+                    <rect x="280" y="80" width="60" height="80" fill="#a78bfa" rx="8"/>
+                    <text x="305" y="130" font-size="24" font-weight="bold" fill="white" text-anchor="middle">PDF</text>
+                    
+                    <!-- Laptop -->
+                    <rect x="100" y="240" width="100" height="70" fill="#6366f1" rx="8"/>
+                    <rect x="95" y="305" width="110" height="8" fill="#4f46e5" rx="4"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>Smart Summarization</h3>
+            <p>Get concise and accurate summaries of research papers in seconds.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💡</div>
+            <h3>Key Insights</h3>
+            <p>Extract objectives, methods, results, and conclusions effortlessly.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔍</div>
+            <h3>Related Papers</h3>
+            <p>Discover similar papers and expand your research.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <h3>Multi-Agent AI</h3>
+            <p>Multiple AI agents work together for better analysis and results.</p>
+        </div>
+    </section>
+
+    <script>
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#') {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                }
+            });
+        });
+
+        // Update active navigation link on scroll
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section[id]');
+            let current = '';
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}` || (current === '' && link.getAttribute('href') === '#')) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Authentication aware button configurations
+        function setupCTAs() {
+            const token = localStorage.getItem('token');
+            const loginBtn = document.querySelector('.btn-login');
+            const primaryBtn = document.querySelector('.btn-primary');
+            const uploadBtn = document.querySelector('.btn-upload');
+
+            if (token) {
+                if (loginBtn) {
+                    loginBtn.innerText = 'Dashboard';
+                    loginBtn.addEventListener('click', () => window.location.href = '/dashboard');
+                }
+                if (primaryBtn) {
+                    primaryBtn.innerText = 'Dashboard';
+                    primaryBtn.addEventListener('click', () => window.location.href = '/dashboard');
+                }
+                if (uploadBtn) {
+                    uploadBtn.addEventListener('click', () => window.location.href = '/upload');
+                }
+            } else {
+                if (loginBtn) {
+                    loginBtn.addEventListener('click', () => window.location.href = '/login');
+                }
+                if (primaryBtn) {
+                    primaryBtn.addEventListener('click', () => window.location.href = '/login');
+                }
+                if (uploadBtn) {
+                    uploadBtn.addEventListener('click', () => window.location.href = '/login');
+                }
+            }
+        }
+        
+        window.addEventListener('DOMContentLoaded', setupCTAs);
+
+        document.querySelector('.btn-learn').addEventListener('click', () => {
+            document.querySelector('#features').scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

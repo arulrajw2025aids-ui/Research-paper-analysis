@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAS Summarizer - Analysis & Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            /* 8px Spacing System */
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --space-48: 48px;
+
+            /* Colors */
+            --bg-main: #f8fafc;
+            --bg-sidebar: #0c0b24;
+            --bg-card: #ffffff;
+            --border-card: #e2e8f0;
+            
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --text-sidebar: #94a3b8;
+            
+            --accent-color: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-light: #e0e7ff;
+            
+            /* Semantics */
+            --color-success: #10b981;
+            --color-success-bg: #ecfdf5;
+            --color-warning: #f59e0b;
+            --color-warning-bg: #fffbeb;
+            --color-danger: #ef4444;
+            --color-danger-bg: #fef2f2;
+            --color-info: #3b82f6;
+            --color-info-bg: #eff6ff;
+
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+
+            /* Typography scale */
+            --font-title: 32px;
+            --font-section: 24px;
+            --font-card-title: 20px;
+            --font-body: 16px;
+            --font-caption: 14px;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Layout Structure */
+        .layout-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            padding: var(--space-32) var(--space-24);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            justify-content: center;
+            width: calc(100% - 260px);
+            min-height: 100vh;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 1400px;
+            padding: var(--space-32);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-32);
+        }
+
+        /* Sidebar Logo */
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            color: white;
+            text-decoration: none;
+            margin-bottom: var(--space-32);
+        }
+
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6366f1;
+        }
+
+        .sidebar-logo-text {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.8rem;
+            line-height: 1.3;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .sidebar-logo-text span:first-child {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Sidebar Nav */
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        .sidebar .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            padding: var(--space-12) var(--space-16);
+            color: var(--text-sidebar);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+            font-size: var(--font-body);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .sidebar .nav-item.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .sidebar .nav-item-icon {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2;
+        }
+
+        /* Sidebar AI Card */
+        .ai-card {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.15) 0%, rgba(147, 51, 234, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-lg);
+            padding: var(--space-16);
+            text-align: center;
+            color: white;
+            margin-top: var(--space-32);
+        }
+
+        .ai-card-img {
+            width: 100%;
+            height: auto;
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-12);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .ai-card h3 {
+            font-size: var(--font-caption);
+            font-weight: 600;
+            margin-bottom: var(--space-8);
+        }
+
+        .ai-card p {
+            font-size: 12px;
+            color: var(--text-sidebar);
+            line-height: 1.4;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        .header-left h1 {
+            font-size: var(--font-title);
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .header-left p {
+            font-size: var(--font-caption);
+            color: var(--text-secondary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-24);
+        }
+
+        /* User Profile Dropdown */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+            padding: var(--space-8) var(--space-16);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-full);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-profile:hover {
+            background: var(--bg-main);
+        }
+
+        .profile-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .profile-dropdown {
+            font-size: var(--font-caption);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Cards and Analytics Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-24);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-16);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-card);
+            padding-bottom: var(--space-16);
+            margin-bottom: var(--space-8);
+        }
+
+        .card-header h2 {
+            font-size: var(--font-card-title);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        .category-flex {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-48);
+            padding: var(--space-16) 0;
+            flex-wrap: wrap;
+        }
+
+        .doughnut-wrapper {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            flex-shrink: 0;
+        }
+
+        .chart-center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            pointer-events: none;
+        }
+
+        .chart-center-val {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .chart-center-lbl {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        .legend-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-12);
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .legend-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: var(--font-body);
+            color: var(--text-secondary);
+            padding: var(--space-8) 0;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .legend-row:last-child {
+            border-bottom: none;
+        }
+
+        .legend-name-container {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .legend-val {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-24);
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            padding: var(--space-24);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .stat-icon.blue { background: #eff6ff; color: #3b82f6; }
+        .stat-icon.green { background: #ecfdf5; color: #10b981; }
+        .stat-icon.purple { background: #f5f3ff; color: #6366f1; }
+        .stat-icon.orange { background: #fff7ed; color: #f97316; }
+
+        .stat-label {
+            font-size: var(--font-caption);
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-val {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 72px;
+                padding: var(--space-16) var(--space-8);
+                align-items: center;
+            }
+            .sidebar .sidebar-logo-text,
+            .sidebar .nav-item span,
+            .sidebar .ai-card {
+                display: none;
+            }
+            .sidebar .nav-item {
+                padding: var(--space-12);
+                justify-content: center;
+            }
+            .main-content {
+                margin-left: 72px;
+                width: calc(100% - 72px);
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .layout-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                padding: var(--space-16);
+                bottom: auto;
+            }
+            .sidebar nav {
+                flex-direction: row;
+                gap: var(--space-8);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            .content-wrapper {
+                padding: var(--space-16);
+                gap: var(--space-16);
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-16);
+            }
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <a href="/dashboard" class="sidebar-logo">
+                    <div class="sidebar-logo-icon">
+                        <i data-lucide="brain"></i>
+                    </div>
+                    <div class="sidebar-logo-text">
+                        <span>Multi-Agent</span>
+                        <span>Research Paper</span>
+                        <span>Summarizer</span>
+                    </div>
+                </a>
+
+                <nav>
+                    <a href="/dashboard" class="nav-item">
+                        <i data-lucide="layout-dashboard" class="nav-item-icon"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/upload" class="nav-item">
+                        <i data-lucide="cloud-upload" class="nav-item-icon"></i>
+                        <span>Upload Paper</span>
+                    </a>
+                    <a href="/summarization" class="nav-item">
+                        <i data-lucide="sparkles" class="nav-item-icon"></i>
+                        <span>Summarization</span>
+                    </a>
+                    <a href="/keywords" class="nav-item">
+                        <i data-lucide="tag" class="nav-item-icon"></i>
+                        <span>Keywords</span>
+                    </a>
+                    <a href="/analysis" class="nav-item active">
+                        <i data-lucide="trending-up" class="nav-item-icon"></i>
+                        <span>Analysis</span>
+                    </a>
+                    <a href="/related" class="nav-item">
+                        <i data-lucide="link" class="nav-item-icon"></i>
+                        <span>Related Papers</span>
+                    </a>
+                    <a href="/history" class="nav-item">
+                        <i data-lucide="history" class="nav-item-icon"></i>
+                        <span>History</span>
+                    </a>
+                    <a href="/profile" class="nav-item">
+                        <i data-lucide="user" class="nav-item-icon"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#logout" class="nav-item" id="logoutBtn">
+                        <i data-lucide="log-out" class="nav-item-icon"></i>
+                        <span>Logout</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="ai-card" onclick="openGeneralAssistant()" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                <img src="robot_assistant.png" class="ai-card-img" alt="Multi-Agent AI">
+                <h3>Multi-Agent AI</h3>
+                <p>Working together to give you the best research insights.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-wrapper">
+                <!-- Header -->
+                <header class="header">
+                    <div class="header-left">
+                        <h1>Analysis & Analytics</h1>
+                        <p>Detailed breakdown of subjects, weekly activity levels, and agent diagnostics.</p>
+                    </div>
+                    <div class="header-right">
+                        <div class="user-profile">
+                            <div class="profile-avatar">
+                                <i data-lucide="user" style="width: 14px; height: 14px;"></i>
+                            </div>
+                            <span class="profile-dropdown" id="userFullName">User</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Stats summary row -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i data-lucide="file-text" style="width: 22px; height: 22px;"></i>
+                        </div>
+                        <div>
+                            <div class="stat-label">Total Uploaded</div>
+                            <div class="stat-val" id="totalPapers">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i data-lucide="sparkles" style="width: 22px; height: 22px;"></i>
+                        </div>
+                        <div>
+                            <div class="stat-label">Processed %</div>
+                            <div class="stat-val" id="processedPct">0%</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i data-lucide="tags" style="width: 22px; height: 22px;"></i>
+                        </div>
+                        <div>
+                            <div class="stat-label">Avg Keywords</div>
+                            <div class="stat-val" id="avgKeywords">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i data-lucide="link" style="width: 22px; height: 22px;"></i>
+                        </div>
+                        <div>
+                            <div class="stat-label">Cross Refs</div>
+                            <div class="stat-val" id="avgRefs">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts layout -->
+                <div class="charts-grid">
+                    <!-- Activity line chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Upload Activity Trends</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="weeklyActivityChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Category doughnut chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Categorization Breakdown</h2>
+                        </div>
+                        <div class="category-flex">
+                            <div class="doughnut-wrapper">
+                                <canvas id="categoriesDoughnutChart"></canvas>
+                                <div class="chart-center-text">
+                                    <span class="chart-center-val" id="centerTotal">0</span>
+                                    <span class="chart-center-lbl">Papers</span>
+                                </div>
+                            </div>
+                            <div class="legend-list" id="categoriesLegend">
+                                <!-- Dynamic -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port === '8001'
+            ? ''
+            : 'http://127.0.0.1:8001';
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = API_BASE ? 'mas-login-register.html' : '/login';
+        }
+
+        let activityChart, doughnutChart;
+
+        async function initPage() {
+            try {
+                const profileRes = await fetch(`${API_BASE}/api/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (profileRes.ok) {
+                    const user = await profileRes.json();
+                    document.getElementById('userFullName').innerText = user.full_name;
+                } else {
+                    localStorage.removeItem('token');
+                    window.location.href = API_BASE ? 'mas-login-register.html' : '/login';
+                    return;
+                }
+            } catch (err) {
+                console.error("Profile load error", err);
+            }
+
+            initChartInstances();
+            loadAnalyticsData();
+        }
+
+        function initChartInstances() {
+            const actCtx = document.getElementById('weeklyActivityChart').getContext('2d');
+            const actGrad = actCtx.createLinearGradient(0, 0, 0, 300);
+            actGrad.addColorStop(0, 'rgba(99, 102, 241, 0.4)');
+            actGrad.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+
+            activityChart = new Chart(actCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Papers Processed',
+                        data: [],
+                        borderColor: '#6366f1',
+                        backgroundColor: actGrad,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#6366f1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: '#64748b', font: { family: 'Inter', size: 12 } },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            ticks: { color: '#64748b', font: { family: 'Inter', size: 12 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            const catCtx = document.getElementById('categoriesDoughnutChart').getContext('2d');
+            doughnutChart = new Chart(catCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Machine Learning', 'NLP', 'Computer Vision', 'Data Science', 'Others'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: ['#6366f1', '#3b82f6', '#10b981', '#f59e0b', '#cbd5e1'],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        async function loadAnalyticsData() {
+            try {
+                const statsRes = await fetch(`${API_BASE}/api/stats`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (statsRes.ok) {
+                    const stats = await statsRes.json();
+
+                    document.getElementById('totalPapers').innerText = stats.total_papers;
+                    document.getElementById('centerTotal').innerText = stats.total_papers;
+                    
+                    const pctVal = stats.total_papers > 0 
+                        ? Math.round((stats.total_summaries / stats.total_papers) * 100)
+                        : 0;
+                    document.getElementById('processedPct').innerText = `${pctVal}%`;
+
+                    const avgKw = stats.total_papers > 0
+                        ? (stats.total_keywords / stats.total_papers).toFixed(1)
+                        : '0.0';
+                    document.getElementById('avgKeywords').innerText = avgKw;
+
+                    const avgR = stats.total_papers > 0
+                        ? (stats.total_related / stats.total_papers).toFixed(1)
+                        : '0.0';
+                    document.getElementById('avgRefs').innerText = avgR;
+
+                    activityChart.data.labels = stats.activity.labels;
+                    activityChart.data.datasets[0].data = stats.activity.data;
+                    activityChart.update();
+
+                    const cData = [
+                        stats.categories['Machine Learning'] || 0,
+                        stats.categories['NLP'] || 0,
+                        stats.categories['Computer Vision'] || 0,
+                        stats.categories['Data Science'] || 0,
+                        stats.categories['Others'] || 0
+                    ];
+                    doughnutChart.data.datasets[0].data = cData;
+                    doughnutChart.update();
+
+                    const total = stats.total_papers;
+                    const cLegend = document.getElementById('categoriesLegend');
+                    cLegend.innerHTML = '';
+                    const categoriesMeta = [
+                        { name: 'Machine Learning', count: stats.categories['Machine Learning'] || 0, color: '#6366f1' },
+                        { name: 'NLP', count: stats.categories['NLP'] || 0, color: '#3b82f6' },
+                        { name: 'Computer Vision', count: stats.categories['Computer Vision'] || 0, color: '#10b981' },
+                        { name: 'Data Science', count: stats.categories['Data Science'] || 0, color: '#f59e0b' },
+                        { name: 'Others', count: stats.categories['Others'] || 0, color: '#cbd5e1' }
+                    ];
+
+                    categoriesMeta.forEach(cat => {
+                        const row = document.createElement('div');
+                        row.className = 'legend-row';
+                        const pct = total > 0 ? ((cat.count / total) * 100).toFixed(1) : '0.0';
+                        row.innerHTML = `
+                            <div class="legend-name-container">
+                                <span class="legend-dot" style="background: ${cat.color}"></span>
+                                <span>${cat.name}</span>
+                            </div>
+                            <span class="legend-val">${cat.count} (${pct}%)</span>
+                        `;
+                        cLegend.appendChild(row);
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('token');
+            window.location.href = API_BASE ? 'mas-login-register.html' : '/login';
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initPage();
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        });
+    </script>
+    <script src="/assistant.js" defer></script>
+</body>
+</html>

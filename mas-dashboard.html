@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAS Summarizer - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            /* 8px Spacing System */
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --space-48: 48px;
+
+            /* Colors */
+            --bg-main: #f8fafc;
+            --bg-sidebar: #0c0b24;
+            --bg-card: #ffffff;
+            --border-card: #e2e8f0;
+            
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --text-sidebar: #94a3b8;
+            
+            --accent-color: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-light: #e0e7ff;
+            
+            /* Semantics */
+            --color-success: #10b981;
+            --color-success-bg: #ecfdf5;
+            --color-warning: #f59e0b;
+            --color-warning-bg: #fffbeb;
+            --color-danger: #ef4444;
+            --color-danger-bg: #fef2f2;
+            --color-info: #3b82f6;
+            --color-info-bg: #eff6ff;
+
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+
+            /* Typography scale */
+            --font-title: 32px;
+            --font-section: 24px;
+            --font-card-title: 20px;
+            --font-body: 16px;
+            --font-caption: 14px;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Layout Structure */
+        .layout-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            padding: var(--space-32) var(--space-24);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            justify-content: center;
+            width: calc(100% - 260px);
+            min-height: 100vh;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 1400px;
+            padding: var(--space-32);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-32);
+        }
+
+        /* Sidebar Logo */
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            color: white;
+            text-decoration: none;
+            margin-bottom: var(--space-32);
+        }
+
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6366f1;
+        }
+
+        .sidebar-logo-text {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.8rem;
+            line-height: 1.3;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .sidebar-logo-text span:first-child {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Sidebar Nav */
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        .sidebar .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            padding: var(--space-12) var(--space-16);
+            color: var(--text-sidebar);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+            font-size: var(--font-body);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .sidebar .nav-item.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .sidebar .nav-item-icon {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2;
+        }
+
+        /* Sidebar AI Card */
+        .ai-card {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.15) 0%, rgba(147, 51, 234, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-lg);
+            padding: var(--space-16);
+            text-align: center;
+            color: white;
+            margin-top: var(--space-32);
+        }
+
+        .ai-card-img {
+            width: 100%;
+            height: auto;
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-12);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .ai-card h3 {
+            font-size: var(--font-caption);
+            font-weight: 600;
+            margin-bottom: var(--space-8);
+        }
+
+        .ai-card p {
+            font-size: 12px;
+            color: var(--text-sidebar);
+            line-height: 1.4;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        .header-left h1 {
+            font-size: var(--font-title);
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .header-left p {
+            font-size: var(--font-caption);
+            color: var(--text-secondary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-24);
+        }
+
+        /* Search Box */
+        .search-box {
+            position: relative;
+            width: 280px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: var(--space-8) var(--space-16) var(--space-8) var(--space-48);
+            border: 1px solid var(--border-card);
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-caption);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: var(--space-16);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            width: 16px;
+            height: 16px;
+        }
+
+        /* User Profile Dropdown */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+            padding: var(--space-8) var(--space-16);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-full);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-profile:hover {
+            background: var(--bg-main);
+        }
+
+        .profile-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .profile-dropdown {
+            font-size: var(--font-caption);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-24);
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            padding: var(--space-24);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.papers { background: #f5f3ff; color: #6366f1; }
+        .stat-icon.summaries { background: #ecfdf5; color: #10b981; }
+        .stat-icon.keywords { background: #eff6ff; color: #3b82f6; }
+        .stat-icon.related { background: #fff7ed; color: #f97316; }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: var(--font-caption);
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Content Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1.4fr;
+            gap: var(--space-24);
+        }
+
+        /* Card styles */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            box-shadow: var(--shadow-md);
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-16);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-card);
+            padding-bottom: var(--space-16);
+            margin-bottom: var(--space-8);
+        }
+
+        .card-header h2 {
+            font-size: var(--font-card-title);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-header a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: var(--font-caption);
+            font-weight: 600;
+            padding: var(--space-8) var(--space-16);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+        }
+
+        .card-header a:hover {
+            background: var(--bg-main);
+            border-color: #cbd5e1;
+        }
+
+        /* Recent Papers List */
+        .list-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+            padding: var(--space-12) 0;
+            border-bottom: 1px solid var(--border-card);
+            position: relative;
+        }
+
+        .list-item:last-of-type {
+            border-bottom: none;
+        }
+
+        .list-item-icon {
+            width: 38px;
+            height: 38px;
+            background: #fee2e2;
+            color: #ef4444;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .list-item-icon.summary {
+            background: #ede9fe;
+            color: #8b5cf6;
+        }
+
+        .list-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .list-item-title {
+            font-weight: 600;
+            font-size: var(--font-body);
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-item-desc {
+            font-size: var(--font-caption);
+            color: var(--text-secondary);
+        }
+
+        .list-item-badge {
+            display: inline-block;
+            padding: var(--space-8) var(--space-16);
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .badge-success { background: var(--color-success-bg); color: var(--color-success); }
+        .badge-info { background: var(--color-info-bg); color: var(--color-info); }
+        .badge-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+
+        .item-menu {
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .item-menu:hover {
+            background: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        .view-all-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-8);
+            text-align: center;
+            padding: var(--space-12);
+            color: var(--accent-color);
+            font-weight: 600;
+            font-size: var(--font-body);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-top: 1px solid var(--border-card);
+            margin-top: var(--space-8);
+        }
+
+        .view-all-link:hover {
+            color: var(--accent-hover);
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin-bottom: var(--space-8);
+        }
+
+        /* Category Chart Layout */
+        .category-container {
+            display: flex;
+            align-items: center;
+            gap: var(--space-24);
+            padding: var(--space-8) 0;
+        }
+
+        .category-chart-wrapper {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            flex-shrink: 0;
+        }
+
+        .chart-center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            pointer-events: none;
+        }
+
+        .chart-center-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .chart-center-lbl {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            margin-top: 2px;
+        }
+
+        .category-legend {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: var(--font-caption);
+            color: var(--text-secondary);
+        }
+
+        .legend-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .legend-name {
+            font-weight: 500;
+        }
+
+        .legend-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Quick Actions Grid */
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-16);
+        }
+
+        .quick-action-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            padding: var(--space-16) var(--space-8);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .quick-action-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--space-12);
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .quick-action-icon.upload { background: #f5f3ff; color: #6366f1; }
+        .quick-action-icon.summarize { background: #fdf2f8; color: #db2777; }
+        .quick-action-icon.keywords { background: #ecfdf5; color: #10b981; }
+        .quick-action-icon.related { background: #eff6ff; color: #2563eb; }
+
+        .quick-action-title {
+            font-size: var(--font-caption);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .quick-action-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 72px;
+                padding: var(--space-16) var(--space-8);
+                align-items: center;
+            }
+            .sidebar .sidebar-logo-text,
+            .sidebar .nav-item span,
+            .sidebar .ai-card {
+                display: none;
+            }
+            .sidebar .nav-item {
+                padding: var(--space-12);
+                justify-content: center;
+            }
+            .main-content {
+                margin-left: 72px;
+                width: calc(100% - 72px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .layout-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                padding: var(--space-16);
+                bottom: auto;
+            }
+            .sidebar nav {
+                flex-direction: row;
+                gap: var(--space-8);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            .content-wrapper {
+                padding: var(--space-16);
+                gap: var(--space-16);
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-16);
+            }
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .search-box {
+                flex: 1;
+                max-width: none;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .quick-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Summary Modal Styles */
+        .summary-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: var(--space-24);
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 800px;
+            max-height: 85vh;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow-y: auto;
+            padding: var(--space-32);
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: var(--space-16);
+            right: var(--space-16);
+            background: var(--bg-main);
+            border: none;
+            border-radius: var(--radius-full);
+            width: 36px;
+            height: 36px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+        }
+
+        .close-btn:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .modal-header {
+            margin-bottom: var(--space-24);
+            border-bottom: 1px solid var(--border-card);
+            padding-bottom: var(--space-16);
+        }
+
+        .modal-title {
+            font-size: var(--font-section);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-8);
+            line-height: 1.3;
+        }
+
+        .modal-meta {
+            font-size: var(--font-caption);
+            color: var(--text-secondary);
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-24);
+        }
+
+        .modal-section {
+            margin-bottom: var(--space-24);
+        }
+
+        .modal-section h4 {
+            font-size: var(--font-body);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-8);
+            border-left: 4px solid var(--accent-color);
+            padding-left: var(--space-8);
+        }
+
+        .modal-section p {
+            font-size: var(--font-caption);
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .takeaways-list {
+            list-style-type: none;
+        }
+
+        .takeaways-list li {
+            font-size: var(--font-caption);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-8);
+            padding-left: var(--space-24);
+            position: relative;
+        }
+
+        .takeaways-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--color-success);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <a href="/dashboard" class="sidebar-logo">
+                    <div class="sidebar-logo-icon">
+                        <i data-lucide="brain"></i>
+                    </div>
+                    <div class="sidebar-logo-text">
+                        <span>Multi-Agent</span>
+                        <span>Research Paper</span>
+                        <span>Summarizer</span>
+                    </div>
+                </a>
+
+                <nav>
+                    <a href="/dashboard" class="nav-item active">
+                        <i data-lucide="layout-dashboard" class="nav-item-icon"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/upload" class="nav-item">
+                        <i data-lucide="cloud-upload" class="nav-item-icon"></i>
+                        <span>Upload Paper</span>
+                    </a>
+                    <a href="/summarization" class="nav-item">
+                        <i data-lucide="sparkles" class="nav-item-icon"></i>
+                        <span>Summarization</span>
+                    </a>
+                    <a href="/keywords" class="nav-item">
+                        <i data-lucide="tag" class="nav-item-icon"></i>
+                        <span>Keywords</span>
+                    </a>
+                    <a href="/analysis" class="nav-item">
+                        <i data-lucide="trending-up" class="nav-item-icon"></i>
+                        <span>Analysis</span>
+                    </a>
+                    <a href="/related" class="nav-item">
+                        <i data-lucide="link" class="nav-item-icon"></i>
+                        <span>Related Papers</span>
+                    </a>
+                    <a href="/history" class="nav-item">
+                        <i data-lucide="history" class="nav-item-icon"></i>
+                        <span>History</span>
+                    </a>
+                    <a href="/profile" class="nav-item">
+                        <i data-lucide="user" class="nav-item-icon"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#logout" class="nav-item" id="logoutBtn">
+                        <i data-lucide="log-out" class="nav-item-icon"></i>
+                        <span>Logout</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="ai-card" onclick="openGeneralAssistant()" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                <img src="robot_assistant.png" class="ai-card-img" alt="Multi-Agent AI">
+                <h3>Multi-Agent AI</h3>
+                <p>Working together to give you the best research insights.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-wrapper">
+                <!-- Header -->
+                <header class="header">
+                    <div class="header-left">
+                        <h1>Dashboard</h1>
+                        <p>Welcome back! Here's an overview of your research papers.</p>
+                    </div>
+                    <div class="header-right">
+                        <div class="search-box">
+                            <span class="search-icon">
+                                <i data-lucide="search"></i>
+                            </span>
+                            <input type="text" id="searchInput" placeholder="Search papers...">
+                        </div>
+                        <div class="user-profile">
+                            <div class="profile-avatar">
+                                <i data-lucide="user" style="width: 14px; height: 14px;"></i>
+                            </div>
+                            <span class="profile-dropdown" id="userFullName">User</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon papers">
+                            <i data-lucide="file-text" style="width: 22px; height: 22px;"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Total Papers</div>
+                            <div class="stat-value" id="stat-papers">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon summaries">
+                            <i data-lucide="file-check-2" style="width: 22px; height: 22px;"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Summaries Generated</div>
+                            <div class="stat-value" id="stat-summaries">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon keywords">
+                            <i data-lucide="tag" style="width: 22px; height: 22px;"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Keywords Extracted</div>
+                            <div class="stat-value" id="stat-keywords">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon related">
+                            <i data-lucide="link" style="width: 22px; height: 22px;"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Related Papers Found</div>
+                            <div class="stat-value" id="stat-related">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Left Column -->
+                    <div style="display: flex; flex-direction: column; gap: var(--space-24);">
+                        <!-- Recent Papers -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Recent Papers</h2>
+                                <a href="/history">View All</a>
+                            </div>
+                            <div id="recentPapersContainer" class="list-container">
+                                <!-- Dynamic -->
+                            </div>
+                            <a href="/history" class="view-all-link">
+                                <span>View All Papers</span>
+                                <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                            </a>
+                        </div>
+
+                        <!-- Activity Overview -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Activity Overview</h2>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="activityChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div style="display: flex; flex-direction: column; gap: var(--space-24);">
+                        <!-- Classifications -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Papers by Category</h2>
+                                <a href="/analysis">View Report</a>
+                            </div>
+                            <div class="category-container">
+                                <div class="category-chart-wrapper">
+                                    <canvas id="categoryChart"></canvas>
+                                    <div class="chart-center-text">
+                                        <span class="chart-center-val" id="categoryChartTotal">0</span>
+                                        <span class="chart-center-lbl">Total</span>
+                                    </div>
+                                </div>
+                                <div class="category-legend" id="categoryChartLegend">
+                                    <!-- Dynamic -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Summaries -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Recent Summaries</h2>
+                                <a href="/summarization">View All</a>
+                            </div>
+                            <div id="recentSummariesContainer" class="list-container">
+                                <!-- Dynamic -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Summary Modal -->
+    <div class="summary-modal" id="summaryModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <h3 class="modal-title" id="mTitle">Paper Title</h3>
+                <div class="modal-meta">
+                    <span id="mAuthors">👤 Authors</span>
+                    <span id="mVenue">🏢 Subject/Venue</span>
+                    <span id="mYear">📅 Year</span>
+                </div>
+            </div>
+            <div class="modal-section">
+                <h4>Abstract</h4>
+                <p id="mAbstract">Summary abstract...</p>
+            </div>
+            <div class="modal-section">
+                <h4>Methodology</h4>
+                <p id="mMethodology">Methodology details...</p>
+            </div>
+            <div class="modal-section">
+                <h4>Key Findings</h4>
+                <p id="mFindings">Key findings...</p>
+            </div>
+            <div class="modal-section">
+                <h4>Key Takeaways</h4>
+                <ul class="takeaways-list" id="mTakeaways">
+                </ul>
+            </div>
+            <div class="modal-section">
+                <h4>Extracted Keywords</h4>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;" id="mKeywords">
+                </div>
+            </div>
+            <div class="modal-section">
+                <h4>Related Papers Suggestions</h4>
+                <div style="display:flex; flex-direction:column; gap:12px;" id="mRelated">
+                </div>
+            </div>
+            <div class="modal-section" style="border-top: 1px solid var(--border-card); padding-top: var(--space-16);">
+                <h4>💬 Interactive Q&A Chat</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-8);">
+                    Ask specific questions about the contents of this research paper.
+                </p>
+                <div id="chatMessages" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border-card); border-radius: 8px; padding: 12px; background: #f8fafc; margin-bottom: 8px;">
+                    <div style="color: var(--text-secondary); font-size: 14px; text-align: center; padding: var(--space-12);">
+                        No messages yet. Ask your first question below!
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="chatInput" style="flex: 1; padding: 8px 12px; border: 1px solid var(--border-card); border-radius: 6px; font-size: 14px;" placeholder="Ask something about this paper...">
+                    <button class="btn-update" id="btnSendChat" style="margin: 0; padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 6px; border: none; background: var(--accent-color); color: white;" onclick="sendChatMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port === '8001'
+            ? ''
+            : 'http://127.0.0.1:8001';
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = API_BASE ? 'mas-login-register.html' : '/login';
+        }
+
+        let papersData = [];
+        let activityChart, categoryChart;
+        let currentChatPaperId = null;
+
+        function closeModal() {
+            document.getElementById('summaryModal').style.display = 'none';
+        }
+
+        window.addEventListener('click', function(e) {
+            const modal = document.getElementById('summaryModal');
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        async function sendChatMessage() {
+            const inputEl = document.getElementById('chatInput');
+            const question = inputEl.value.trim();
+            if (!question || !currentChatPaperId) return;
+            
+            const chatMsgs = document.getElementById('chatMessages');
+            
+            // Remove default center helper text if present
+            if (chatMsgs.querySelector('div[style*="text-align: center"]')) {
+                chatMsgs.innerHTML = '';
+            }
+            
+            const userBubble = document.createElement('div');
+            userBubble.style.alignSelf = 'flex-end';
+            userBubble.style.background = 'var(--accent-color)';
+            userBubble.style.color = 'white';
+            userBubble.style.padding = '8px 12px';
+            userBubble.style.borderRadius = '12px 12px 0 12px';
+            userBubble.style.maxWidth = '80%';
+            userBubble.style.fontSize = '14px';
+            userBubble.style.wordBreak = 'break-word';
+            userBubble.innerText = question;
+            chatMsgs.appendChild(userBubble);
+            
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            
+            inputEl.value = '';
+            inputEl.disabled = true;
+            const btnEl = document.getElementById('btnSendChat');
+            btnEl.disabled = true;
+            
+            const typingBubble = document.createElement('div');
+            typingBubble.style.alignSelf = 'flex-start';
+            typingBubble.style.background = '#e2e8f0';
+            typingBubble.style.color = 'var(--text-primary)';
+            typingBubble.style.padding = '8px 12px';
+            typingBubble.style.borderRadius = '12px 12px 12px 0';
+            typingBubble.style.fontSize = '14px';
+            typingBubble.style.fontStyle = 'italic';
+            typingBubble.innerText = 'AI is thinking...';
+            chatMsgs.appendChild(typingBubble);
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            
+            try {
+                const res = await fetch(`${API_BASE}/api/papers/${currentChatPaperId}/ask`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ question })
+                });
+                
+                if (chatMsgs.contains(typingBubble)) {
+                    chatMsgs.removeChild(typingBubble);
+                }
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    const aiBubble = document.createElement('div');
+                    aiBubble.style.alignSelf = 'flex-start';
+                    aiBubble.style.background = '#e2e8f0';
+                    aiBubble.style.color = 'var(--text-primary)';
+                    aiBubble.style.padding = '8px 12px';
+                    aiBubble.style.borderRadius = '12px 12px 12px 0';
+                    aiBubble.style.maxWidth = '80%';
+                    aiBubble.style.fontSize = '14px';
+                    aiBubble.style.wordBreak = 'break-word';
+                    aiBubble.style.position = 'relative';
+                    
+                    const answerText = data.answer || "No response received.";
+                    aiBubble.innerText = answerText;
+                    
+                    const copyBtn = document.createElement('button');
+                    copyBtn.style.background = 'none';
+                    copyBtn.style.border = 'none';
+                    copyBtn.style.color = 'var(--accent-color)';
+                    copyBtn.style.cursor = 'pointer';
+                    copyBtn.style.fontSize = '11px';
+                    copyBtn.style.marginTop = '4px';
+                    copyBtn.style.display = 'block';
+                    copyBtn.style.padding = '2px 0';
+                    copyBtn.innerText = '📋 Copy';
+                    copyBtn.onclick = function() {
+                        navigator.clipboard.writeText(answerText);
+                        copyBtn.innerText = '✓ Copied!';
+                        setTimeout(() => { copyBtn.innerText = '📋 Copy'; }, 2000);
+                    };
+                    aiBubble.appendChild(copyBtn);
+                    
+                    chatMsgs.appendChild(aiBubble);
+                } else {
+                    const errorBubble = document.createElement('div');
+                    errorBubble.style.alignSelf = 'flex-start';
+                    errorBubble.style.background = 'var(--color-danger-bg)';
+                    errorBubble.style.color = 'var(--color-danger)';
+                    errorBubble.style.padding = '8px 12px';
+                    errorBubble.style.borderRadius = '12px 12px 12px 0';
+                    errorBubble.style.fontSize = '14px';
+                    errorBubble.innerText = 'Failed to get answer from server.';
+                    chatMsgs.appendChild(errorBubble);
+                }
+            } catch (err) {
+                console.error(err);
+                if (chatMsgs.contains(typingBubble)) {
+                    chatMsgs.removeChild(typingBubble);
+                }
+                const errorBubble = document.createElement('div');
+                errorBubble.style.alignSelf = 'flex-start';
+                errorBubble.style.background = 'var(--color-danger-bg)';
+                errorBubble.style.color = 'var(--color-danger)';
+                errorBubble.style.padding = '8px 12px';
+                errorBubble.style.borderRadius = '12px 12px 12px 0';
+                errorBubble.style.fontSize = '14px';
+                errorBubble.innerText = 'Network error. Could not reach server.';
+                chatMsgs.appendChild(errorBubble);
+            } finally {
+                inputEl.disabled = false;
+                btnEl.disabled = false;
+                inputEl.focus();
+                chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            }
+        }
+
+        async function viewSummary(paperId) {
+            try {
+                const res = await fetch(`${API_BASE}/api/papers/${paperId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error('Failed to fetch details');
+                const paper = await res.json();
+                
+                currentChatPaperId = paperId;
+                
+                // Initialize/Reset Chat view
+                const chatMsgs = document.getElementById('chatMessages');
+                chatMsgs.innerHTML = `<div style="color: var(--text-secondary); font-size: 14px; text-align: center; padding: 12px;">Ask a question about "${paper.title}"!</div>`;
+                document.getElementById('chatInput').value = '';
+                document.getElementById('chatInput').disabled = (paper.status !== 'Summarized');
+                document.getElementById('btnSendChat').disabled = (paper.status !== 'Summarized');
+                
+                document.getElementById('mTitle').innerText = paper.title;
+                document.getElementById('mAuthors').innerText = `👤 ${paper.authors}`;
+                document.getElementById('mVenue').innerText = `🏢 ${paper.venue_or_domain || 'Unknown Subject'}`;
+                document.getElementById('mYear').innerText = `📅 ${paper.year || 'N/A'}`;
+                
+                if (paper.status === 'Summarized' && paper.summary) {
+                    document.getElementById('mAbstract').innerHTML = paper.summary.abstract;
+                    document.getElementById('mMethodology').innerHTML = paper.summary.methodology;
+                    document.getElementById('mFindings').innerHTML = paper.summary.findings;
+                    
+                    const tList = document.getElementById('mTakeaways');
+                    tList.innerHTML = '';
+                    paper.summary.key_takeaways.forEach(tk => {
+                        const li = document.createElement('li');
+                        li.innerText = tk;
+                        tList.appendChild(li);
+                    });
+                } else {
+                    document.getElementById('mAbstract').innerHTML = paper.description || "No abstract available. Paper is in " + paper.status + " state.";
+                    document.getElementById('mMethodology').innerHTML = "Not available yet.";
+                    document.getElementById('mFindings').innerHTML = "Not available yet.";
+                    document.getElementById('mTakeaways').innerHTML = "<li>Awaiting multi-agent analysis.</li>";
+                }
+                
+                const kCont = document.getElementById('mKeywords');
+                kCont.innerHTML = '';
+                if (paper.keywords && paper.keywords.length > 0) {
+                    paper.keywords.forEach(k => {
+                        const span = document.createElement('span');
+                        let catClass = 'pill-other';
+                        if (k.category === 'Machine Learning') catClass = 'pill-ml';
+                        else if (k.category === 'NLP') catClass = 'pill-nlp';
+                        else if (k.category === 'Computer Vision') catClass = 'pill-cv';
+                        else if (k.category === 'Data Science') catClass = 'pill-ds';
+                        
+                        span.className = `badge-${k.category ? 'info' : 'warning'}`;
+                        span.style.padding = '4px 12px';
+                        span.style.borderRadius = '99px';
+                        span.style.fontSize = '12px';
+                        span.style.fontWeight = '600';
+                        span.innerText = `${k.word} (${k.category})`;
+                        kCont.appendChild(span);
+                    });
+                } else {
+                    kCont.innerHTML = '<span style="font-size:0.9rem; color:#6b7280;">No keywords extracted yet.</span>';
+                }
+                
+                const rCont = document.getElementById('mRelated');
+                rCont.innerHTML = '';
+                if (paper.related_links && paper.related_links.length > 0) {
+                    paper.related_links.forEach(r => {
+                        const div = document.createElement('div');
+                        div.style.display = 'flex';
+                        div.style.justifyContent = 'space-between';
+                        div.style.alignItems = 'center';
+                        div.style.padding = '12px';
+                        div.style.background = '#f8fafc';
+                        div.style.border = '1px solid #e2e8f0';
+                        div.style.borderRadius = '8px';
+                        div.innerHTML = `
+                            <span style="font-size:0.9rem; font-weight:600;">${r.title} (Match: ${Math.round(r.similarity_score * 100)}%)</span>
+                            <a href="${r.url}" target="_blank" style="color:#6366f1; text-decoration:none; font-size:12px; font-weight:700;">Search arXiv ➜</a>
+                        `;
+                        rCont.appendChild(div);
+                    });
+                } else {
+                    rCont.innerHTML = '<span style="font-size:0.9rem; color:#6b7280;">No suggestions available yet.</span>';
+                }
+                
+                document.getElementById('summaryModal').style.display = 'flex';
+            } catch (err) {
+                console.error(err);
+                alert('Could not retrieve paper details.');
+            }
+        }
+
+        async function deletePaper(paperId, title) {
+            if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/papers/${paperId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    alert('Paper deleted successfully.');
+                    loadDashboard();
+                } else {
+                    alert('Failed to delete paper.');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+
+        function initCharts() {
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+            const gradient = activityCtx.createLinearGradient(0, 0, 0, 220);
+            gradient.addColorStop(0, 'rgba(99, 102, 241, 0.3)');
+            gradient.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+
+            activityChart = new Chart(activityCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Papers Uploaded',
+                        data: [],
+                        borderColor: '#6366f1',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#6366f1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: '#64748b', font: { family: 'Inter', size: 11 } },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            ticks: { color: '#64748b', font: { family: 'Inter', size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            categoryChart = new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Machine Learning', 'NLP', 'Computer Vision', 'Data Science', 'Others'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: ['#6366f1', '#3b82f6', '#10b981', '#f59e0b', '#cbd5e1'],
+                        borderColor: 'white',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: true }
+                    }
+                }
+            });
+        }
+
+        async function loadDashboard() {
+            try {
+                const profileRes = await fetch(`${API_BASE}/api/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (profileRes.ok) {
+                    const user = await profileRes.json();
+                    document.getElementById('userFullName').innerText = user.full_name;
+                } else {
+                    localStorage.removeItem('token');
+                    window.location.href = API_BASE ? 'mas-login-register.html' : '/login';
+                    return;
+                }
+
+                const statsRes = await fetch(`${API_BASE}/api/stats`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (statsRes.ok) {
+                    const stats = await statsRes.json();
+                    
+                    document.getElementById('stat-papers').innerText = stats.total_papers;
+                    document.getElementById('stat-summaries').innerText = stats.total_summaries;
+                    document.getElementById('stat-keywords').innerText = stats.total_keywords;
+                    document.getElementById('stat-related').innerText = stats.total_related;
+                    
+                    activityChart.data.labels = stats.activity.labels;
+                    activityChart.data.datasets[0].data = stats.activity.data;
+                    activityChart.update();
+                    
+                    const categoriesData = [
+                        stats.categories['Machine Learning'] || 0,
+                        stats.categories['NLP'] || 0,
+                        stats.categories['Computer Vision'] || 0,
+                        stats.categories['Data Science'] || 0,
+                        stats.categories['Others'] || 0
+                    ];
+                    categoryChart.data.datasets[0].data = categoriesData;
+                    categoryChart.update();
+
+                    const totalPapers = stats.total_papers;
+                    document.getElementById('categoryChartTotal').innerText = totalPapers;
+
+                    const legendContainer = document.getElementById('categoryChartLegend');
+                    legendContainer.innerHTML = '';
+                    const categoriesList = [
+                        { name: 'Machine Learning', count: stats.categories['Machine Learning'] || 0, color: '#6366f1' },
+                        { name: 'NLP', count: stats.categories['NLP'] || 0, color: '#3b82f6' },
+                        { name: 'Computer Vision', count: stats.categories['Computer Vision'] || 0, color: '#10b981' },
+                        { name: 'Data Science', count: stats.categories['Data Science'] || 0, color: '#f59e0b' },
+                        { name: 'Others', count: stats.categories['Others'] || 0, color: '#cbd5e1' }
+                    ];
+
+                    categoriesList.forEach(c => {
+                        const pct = totalPapers > 0 ? ((c.count / totalPapers) * 100).toFixed(1) : '0.0';
+                        const item = document.createElement('div');
+                        item.className = 'legend-item';
+                        item.innerHTML = `
+                            <div class="legend-left">
+                                <span class="legend-dot" style="background-color: ${c.color}"></span>
+                                <span class="legend-name">${c.name}</span>
+                            </div>
+                            <span class="legend-value">${c.count} (${pct}%)</span>
+                        `;
+                        legendContainer.appendChild(item);
+                    });
+                }
+
+                const papersRes = await fetch(`${API_BASE}/api/papers`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (papersRes.ok) {
+                    papersData = await papersRes.json();
+                    renderPapers(papersData);
+
+                    // Smart auto-polling: refresh dashboard every 5s if any paper is processing/pending
+                    const isProcessing = papersData.some(p => p.status === 'Processing' || p.status === 'Pending');
+                    if (isProcessing) {
+                        if (!window.dashboardPollTimeout) {
+                            window.dashboardPollTimeout = setTimeout(() => {
+                                window.dashboardPollTimeout = null;
+                                loadDashboard();
+                            }, 5000);
+                        }
+                    } else {
+                        if (window.dashboardPollTimeout) {
+                            clearTimeout(window.dashboardPollTimeout);
+                            window.dashboardPollTimeout = null;
+                        }
+                    }
+                }
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderPapers(papers) {
+            const papersContainer = document.getElementById('recentPapersContainer');
+            if (papersContainer) {
+                papersContainer.innerHTML = '';
+                const recent = papers.slice(0, 5);
+                
+                if (recent.length === 0) {
+                    papersContainer.innerHTML = '<div style="padding:2rem; text-align:center; color:#64748b;">No papers uploaded yet.</div>';
+                } else {
+                    recent.forEach(p => {
+                        const item = document.createElement('div');
+                        item.className = 'list-item';
+                        
+                        let statusClass = 'badge-warning';
+                        if (p.status === 'Summarized') statusClass = 'badge-success';
+                        else if (p.status === 'Processing') statusClass = 'badge-info';
+                        
+                        const uploadDate = new Date(p.upload_date).toLocaleDateString('en-GB', {
+                            day: 'numeric', month: 'short', year: 'numeric'
+                        });
+                        
+                        item.innerHTML = `
+                            <div class="list-item-icon" style="cursor:pointer;" onclick="viewSummary(${p.id})">
+                                <i data-lucide="file-text" style="width: 18px; height: 18px;"></i>
+                            </div>
+                            <div class="list-item-info" style="cursor:pointer;" onclick="viewSummary(${p.id})">
+                                <div class="list-item-title">${p.title}</div>
+                                <div class="list-item-desc">Uploaded on ${uploadDate} • Authors: ${p.authors}</div>
+                            </div>
+                            <span class="list-item-badge ${statusClass}">${p.status}</span>
+                            <div class="item-menu" onclick="toggleMenu(${p.id}, event)">
+                                <i data-lucide="more-vertical" style="width: 18px; height: 18px;"></i>
+                            </div>
+                            <div id="menu-${p.id}" style="display:none; position:absolute; right:3rem; background:white; border:1px solid #e5e7eb; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.08); z-index:100; min-width: 170px; padding: 0.25rem 0;">
+                                <button onclick="viewSummary(${p.id})" style="display:block; width:100%; text-align:left; padding:0.5rem 1rem; border:none; background:none; cursor:pointer; font-size:0.85rem; font-family:inherit; color:#1e293b;">View Analysis</button>
+                                ${p.status === 'Summarized' ? `
+                                <button onclick="window.open('${API_BASE}/api/papers/${p.id}/download-pdf?token=${token}')" style="display:block; width:100%; text-align:left; padding:0.5rem 1rem; border:none; background:none; cursor:pointer; font-size:0.85rem; font-family:inherit; color:#4f46e5; font-weight:500;">Download PDF Summary</button>
+                                <button onclick="window.open('${API_BASE}/api/papers/${p.id}/download-md?token=${token}')" style="display:block; width:100%; text-align:left; padding:0.5rem 1rem; border:none; background:none; cursor:pointer; font-size:0.85rem; font-family:inherit; color:#0d9488; font-weight:500;">Download MD Summary</button>
+                                ` : ''}
+                                <button onclick="window.open('${API_BASE}/api/papers/${p.id}/download?token=${token}')" style="display:block; width:100%; text-align:left; padding:0.5rem 1rem; border:none; background:none; cursor:pointer; font-size:0.85rem; font-family:inherit; color:#64748b;">Download Original PDF</button>
+                                <button onclick="deletePaper(${p.id}, '${p.title.replace(/'/g, "\\'")}')" style="display:block; width:100%; text-align:left; padding:0.5rem 1rem; border:none; background:none; cursor:pointer; font-size:0.85rem; font-family:inherit; color:#ef4444; font-weight:500;">Delete Paper</button>
+                            </div>
+                        `;
+                        papersContainer.appendChild(item);
+                    });
+                }
+            }
+            
+            const summariesContainer = document.getElementById('recentSummariesContainer');
+            if (summariesContainer) {
+                summariesContainer.innerHTML = '';
+                const summarizedPapers = papers.filter(p => p.status === 'Summarized').slice(0, 3);
+                if (summarizedPapers.length === 0) {
+                    summariesContainer.innerHTML = '<div style="padding:1.5rem; text-align:center; color:#64748b;">No summaries generated yet.</div>';
+                } else {
+                    summarizedPapers.forEach(p => {
+                        const item = document.createElement('div');
+                        item.className = 'list-item';
+                        const dateStr = new Date(p.upload_date).toLocaleDateString('en-GB', {
+                            day: 'numeric', month: 'short', year: 'numeric'
+                        });
+                        
+                        item.innerHTML = `
+                            <div class="list-item-icon summary">
+                                <i data-lucide="file-check-2" style="width: 18px; height: 18px;"></i>
+                            </div>
+                            <div class="list-item-info">
+                                <div class="list-item-title">${p.title}</div>
+                                <div class="list-item-desc">Generated on ${dateStr}</div>
+                            </div>
+                            <button onclick="viewSummary(${p.id})" class="card-header" style="border:1px solid #cbd5e1; border-radius:6px; background:white; font-size:12px; font-weight:600; padding:6px 12px; color:#4f46e5; cursor:pointer;">View</button>
+                        `;
+                        summariesContainer.appendChild(item);
+                    });
+                }
+            }
+
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        }
+
+        function toggleMenu(paperId, event) {
+            event.stopPropagation();
+            document.querySelectorAll('[id^="menu-"]').forEach(el => {
+                if (el.id !== `menu-${paperId}`) el.style.display = 'none';
+            });
+            const menu = document.getElementById(`menu-${paperId}`);
+            menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        }
+
+        window.addEventListener('click', () => {
+            document.querySelectorAll('[id^="menu-"]').forEach(el => el.style.display = 'none');
+        });
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const filtered = papersData.filter(p => 
+                p.title.toLowerCase().includes(query) || 
+                p.authors.toLowerCase().includes(query) || 
+                p.venue_or_domain.toLowerCase().includes(query)
+            );
+            renderPapers(filtered);
+        });
+
+        function handleAction(action) {
+            if (action === 'upload') {
+                window.location.href = '/upload';
+            } else {
+                alert(`${action.charAt(0).toUpperCase() + action.slice(1)} functions are auto-processed. Upload a PDF research paper to begin.`);
+            }
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('token');
+            window.location.href = API_BASE ? 'mas-login-register.html' : '/login';
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            loadDashboard();
+            
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendChatMessage();
+                    }
+                });
+            }
+            
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        });
+    </script>
+    <script src="/assistant.js" defer></script>
+</body>
+</html>
